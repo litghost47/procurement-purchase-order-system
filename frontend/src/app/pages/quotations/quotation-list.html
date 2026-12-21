@@ -1,0 +1,15 @@
+<div class="page-head">
+  <h1>Quotations</h1>
+  <div class="actions">
+    <a routerLink="/quotations/compare" class="btn btn-outline-secondary">Compare quotations</a>
+    <a routerLink="/quotations/new" class="btn btn-primary">Record quotation</a>
+  </div>
+</div>
+<app-filter-bar [form]="filters" [options]="statuses" placeholder="Number, supplier, requisition or product" />
+<app-page-state [loading]="loading()" [error]="error()" (retry)="refresh()" />
+@if (rows().length) {
+  <app-data-table caption="Quotations" [columns]="columns" [rows]="rows()" [link]="link" />
+} @else if (!loading() && !error()) {
+  <app-empty-state message="No quotations yet. Record one against an approved requisition."
+                   [filtered]="filtered" (clear)="clearFilters()" />
+}

@@ -1,0 +1,91 @@
+<a routerLink="/requisitions" class="back-link">All requisitions</a>
+<app-page-state [loading]="!requisition()" [error]="error()" (retry)="load()" />
+@if (requisition(); as r) {
+  <div class="page-head">
+    <div class="title-with-status">
+      <h1>{{ r.requestNumber }}</h1>
+      <app-status-badge [status]="r.status" />
+    </div>
+    <div class="actions">
+      @for (action of actions(); track action.status; let first = $first) {
+        <button type="button" class="btn" [class.btn-primary]="first && r.status !== 'APPROVED' && r.status !== 'ORDERED'"
+                [class.btn-outline-secondary]="!action.danger && !(first && r.status !== 'APPROVED' && r.status !== 'ORDERED')"
+                [class.btn-outline-danger]="action.danger" (click)="run(action, r)">{{ action.label }}</button>
+      }
+      @if (r.status === 'DRAFT') {
+        <a [routerLink]="['/requisitions', r.requisitionId, 'edit']" class="btn btn-outline-secondary">Edit</a>
+        <button type="button" class="btn btn-outline-danger" (click)="remove(r)">Delete</button>
+      }
+    </div>
+  </div>
+
+  <div class="carbon-set">
+    <section class="copy copy-white" aria-labelledby="request-heading">
+      <h2 id="request-heading">Request</h2>
+      <dl class="facts">
+        <div class="wide"><dt>Product</dt><dd>{{ r.productName }} ({{ r.productSku }})</dd></div>
+        <div><dt>Quantity</dt><dd class="num">{{ r.quantity }} {{ r.unit }}</dd></div>
+        <div><dt>Estimated price per unit</dt><dd class="num">{{ r.estimatedPrice | currency: 'INR' }}</dd></div>
+        <div><dt>Estimated total</dt><dd class="num">{{ r.estimatedTotal | currency: 'INR' }}</dd></div>
+        <div><dt>Department</dt><dd>{{ r.department }}</dd></div>
+        <div><dt>Requested by</dt><dd>{{ r.requestedBy }}</dd></div>
+        <div><dt>Request date</dt><dd>{{ r.requestDate | date: 'dd MMM yyyy' }}</dd></div>
+        <div><dt>Required by</dt><dd>{{ r.requiredDate | date: 'dd MMM yyyy' }}</dd></div>
+        @if (r.remarks) {
+          <div class="wide"><dt>Remarks</dt><dd>{{ r.remarks }}</dd></div>
+        }
+      </dl>
+    </section>
+
+    <section class="copy copy-canary" aria-labelledby="quotes-heading">
+      <div class="copy-head">
+        <h2 id="quotes-heading">Quotations</h2>
+        <div class="actions">
+          @if (quotations().length > 1) {
+            <a routerLink="/quotations/compare" [queryParams]="{ requisitionId: r.requisitionId }"
+               class="btn btn-sm btn-outline-secondary">Compare</a>
+          }
+          @if (r.status === 'APPROVED') {
+            <a routerLink="/quotations/new" [queryParams]="{ requisitionId: r.requisitionId }"
+               class="btn btn-sm btn-outline-secondary">Record quotation</a>
+          }
+        </div>
+      </div>
+      @for (q of quotations(); track q.quotationId) {
+        <div class="slip">
+          <a [routerLink]="['/quotations', q.quotationId]">{{ q.quotationNumber }}</a>
+          <span class="slip-name">{{ q.supplierName }}</span>
+          <span class="num">{{ q.quotedAmount | currency: 'INR' }}</span>
+          <app-status-badge [status]="quotationStatus(q.status)" />
+        </div>
+      } @empty {
+        <p class="copy-empty">
+          {{ r.status === 'APPROVED' ? 'No quotations recorded yet.' : 'Quotations can be recorded once the request is approved.' }}
+        </p>
+      }
+    </section>
+
+    <section class="copy copy-pink" aria-labelledby="orders-heading">
+      <div class="copy-head">
+        <h2 id="orders-heading">Purchase orders</h2>
+        @if (canOrder()) {
+          <a routerLink="/purchase-orders/new" [queryParams]="{ requisitionId: r.requisitionId }"
+             class="btn btn-sm btn-outline-secondary">Create order</a>
+        }
+      </div>
+      @for (o of orders(); track o.purchaseOrderId) {
+        <div class="slip">
+          <a [routerLink]="['/purchase-orders', o.purchaseOrderId]">{{ o.poNumber }}</a>
+          <span class="slip-name">{{ o.quantity }} {{ o.unit }} from {{ o.supplierName }}</span>
+          <span class="num">{{ o.totalAmount | currency: 'INR' }}</span>
+          <app-status-badge [status]="o.status" />
+        </div>
+      } @empty {
+        <p class="copy-empty">No orders raised yet.</p>
+      }
+      @if (orders().length) {
+        <p class="copy-note">{{ remaining() }} of {{ r.quantity }} units left to order</p>
+      }
+    </section>
+  </div>
+}

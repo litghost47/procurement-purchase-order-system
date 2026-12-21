@@ -1,0 +1,12 @@
+<div class="page-head">
+  <h1>Products</h1>
+  <a routerLink="/products/new" class="btn btn-primary">Add product</a>
+</div>
+<app-filter-bar [form]="filters" [options]="statuses" placeholder="Product name or SKU" />
+<app-page-state [loading]="loading()" [error]="error()" (retry)="refresh()" />
+@if (rows().length) {
+  <app-data-table caption="Products" [columns]="columns" [rows]="rows()" [link]="link" />
+} @else if (!loading() && !error()) {
+  <app-empty-state message="No products yet. Add the first one so it can be requested."
+                   [filtered]="filtered" (clear)="clearFilters()" />
+}

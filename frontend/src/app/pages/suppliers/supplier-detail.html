@@ -1,0 +1,25 @@
+<a routerLink="/suppliers" class="back-link">All suppliers</a>
+<app-page-state [loading]="!supplier()" [error]="error()" (retry)="load()" />
+@if (supplier(); as s) {
+  <div class="page-head">
+    <div class="title-with-status">
+      <h1>{{ s.companyName }}</h1>
+      <app-status-badge [status]="s.status" />
+    </div>
+    <div class="actions">
+      <a [routerLink]="['/suppliers', s.supplierId, 'edit']" class="btn btn-primary">Edit</a>
+      <button type="button" class="btn btn-outline-secondary" (click)="toggleStatus(s)">
+        {{ s.status === 'ACTIVE' ? 'Make inactive' : 'Make active' }}
+      </button>
+      <button type="button" class="btn btn-outline-danger" (click)="remove(s)">Delete</button>
+    </div>
+  </div>
+  <dl class="sheet facts">
+    <div><dt>Supplier code</dt><dd>{{ s.supplierCode }}</dd></div>
+    <div><dt>Contact person</dt><dd>{{ s.contactPerson }}</dd></div>
+    <div><dt>Email</dt><dd><a [href]="'mailto:' + s.email">{{ s.email }}</a></dd></div>
+    <div><dt>Phone</dt><dd>{{ s.phone }}</dd></div>
+    <div><dt>Address</dt><dd>{{ s.address || 'Not recorded' }}</dd></div>
+    <div><dt>City</dt><dd>{{ s.city }}</dd></div>
+  </dl>
+}

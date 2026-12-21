@@ -1,0 +1,43 @@
+<a routerLink="/purchase-orders" class="back-link">All purchase orders</a>
+<app-page-state [loading]="!order()" [error]="error()" (retry)="load()" />
+@if (order(); as o) {
+  <div class="page-head">
+    <div class="title-with-status">
+      <h1>{{ o.poNumber }}</h1>
+      <app-status-badge [status]="o.status" />
+      @if (o.delayed) { <app-status-badge status="DELAYED" /> }
+    </div>
+    <div class="actions">
+      @for (action of actions(); track action.status; let first = $first) {
+        <button type="button" class="btn" [class.btn-primary]="first"
+                [class.btn-outline-danger]="!first && action.danger"
+                [class.btn-outline-secondary]="!first && !action.danger" (click)="run(action, o)">{{ action.label }}</button>
+      }
+      @if (editable()) {
+        <a [routerLink]="['/purchase-orders', o.purchaseOrderId, 'edit']" class="btn btn-outline-secondary">
+          {{ o.status === 'DRAFT' ? 'Edit' : 'Change delivery date' }}
+        </a>
+      }
+      @if (o.status === 'DRAFT') {
+        <button type="button" class="btn btn-outline-danger" (click)="remove(o)">Delete</button>
+      }
+    </div>
+  </div>
+  <dl class="sheet facts">
+    <div><dt>Supplier</dt><dd><a [routerLink]="['/suppliers', o.supplierId]">{{ o.supplierName }}</a></dd></div>
+    <div><dt>Requisition</dt><dd><a [routerLink]="['/requisitions', o.requisitionId]">{{ o.requestNumber }}</a></dd></div>
+    <div>
+      <dt>Quotation</dt>
+      <dd>
+        @if (o.quotationId) {
+          <a [routerLink]="['/quotations', o.quotationId]">{{ o.quotationNumber }}</a>
+        } @else { Ordered without a quotation }
+      </dd>
+    </div>
+    <div><dt>Product</dt><dd>{{ o.productName }}</dd></div>
+    <div><dt>Quantity</dt><dd class="num">{{ o.quantity }} {{ o.unit }}</dd></div>
+    <div><dt>Total amount</dt><dd class="num">{{ o.totalAmount | currency: 'INR' }}</dd></div>
+    <div><dt>Order date</dt><dd>{{ o.orderDate | date: 'dd MMM yyyy' }}</dd></div>
+    <div><dt>Expected delivery</dt><dd>{{ o.expectedDeliveryDate | date: 'dd MMM yyyy' }}</dd></div>
+  </dl>
+}

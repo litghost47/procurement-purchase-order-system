@@ -1,0 +1,78 @@
+<a routerLink="/quotations" class="back-link">All quotations</a>
+<h1>Compare quotations</h1>
+<app-page-state [loading]="loading()" [error]="error()" (retry)="load()" />
+@if (!loading() && !error()) {
+  @if (requisition(); as r) {
+    <div class="compare-picker">
+      <label for="requisition" class="form-label">Requisition</label>
+      <select id="requisition" class="form-select" (change)="select($event)">
+        @for (option of requisitions(); track option.requisitionId) {
+          <option [value]="option.requisitionId" [selected]="option.requisitionId === r.requisitionId">
+            {{ option.requestNumber }}: {{ option.quantity }} × {{ option.productName }}
+          </option>
+        }
+      </select>
+      <p>Estimate {{ r.estimatedTotal | currency: 'INR' }}, required by {{ r.requiredDate | date: 'dd MMM yyyy' }}</p>
+    </div>
+    <div class="table-responsive">
+      <table class="table ledger compare">
+        <caption class="visually-hidden">Quotations for {{ r.requestNumber }}, lowest amount first</caption>
+        <thead>
+          <tr>
+            <th scope="col">Supplier</th>
+            <th scope="col" class="text-end">Quoted amount</th>
+            <th scope="col" class="text-end">Per unit</th>
+            <th scope="col" class="text-end">Against estimate</th>
+            <th scope="col" class="text-end">Delivery</th>
+            <th scope="col">Valid until</th>
+            <th scope="col">Status</th>
+            <th scope="col"><span class="visually-hidden">Action</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (q of quotes(); track q.quotationId) {
+            <tr>
+              <td>
+                <a [routerLink]="['/quotations', q.quotationId]" class="record-link">{{ q.supplierName }}</a>
+                <small>{{ q.quotationNumber }}</small>
+              </td>
+              <td class="text-end num" [class.best]="q.quotedAmount === lowest()">
+                {{ q.quotedAmount | currency: 'INR' }}
+                @if (quotes().length > 1 && q.quotedAmount === lowest()) { <small>Lowest price</small> }
+              </td>
+              <td class="text-end num">{{ q.quotedAmount / q.quantity | currency: 'INR' }}</td>
+              <td class="text-end num">
+                @if (q.quotedAmount <= r.estimatedTotal) {
+                  {{ r.estimatedTotal - q.quotedAmount | currency: 'INR' }} under
+                } @else {
+                  {{ q.quotedAmount - r.estimatedTotal | currency: 'INR' }} over
+                }
+              </td>
+              <td class="text-end num" [class.best]="q.deliveryDays === fastest()">
+                {{ q.deliveryDays }} days
+                @if (quotes().length > 1 && q.deliveryDays === fastest()) { <small>Fastest</small> }
+              </td>
+              <td class="text-nowrap">{{ q.validityDate | date: 'dd MMM yyyy' }}</td>
+              <td><app-status-badge [status]="quotationStatus(q.status)" /></td>
+              <td class="text-end">
+                @if (q.status === 'RECEIVED') {
+                  <button type="button" class="btn btn-sm btn-primary" (click)="accept(q)"
+                          [attr.aria-label]="'Accept ' + q.supplierName">Accept</button>
+                }
+                @if (q.status === 'ACCEPTED' && r.status === 'APPROVED') {
+                  <a routerLink="/purchase-orders/new" [queryParams]="{ requisitionId: r.requisitionId }"
+                     class="btn btn-sm btn-primary">Create order</a>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else {
+    <div class="empty">
+      <p>There are no quotations to compare yet.</p>
+      <a routerLink="/quotations/new" class="btn btn-outline-secondary">Record quotation</a>
+    </div>
+  }
+}

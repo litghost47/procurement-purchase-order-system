@@ -1,0 +1,23 @@
+<a routerLink="/products" class="back-link">All products</a>
+<app-page-state [loading]="!product()" [error]="error()" (retry)="load()" />
+@if (product(); as p) {
+  <div class="page-head">
+    <div class="title-with-status">
+      <h1>{{ p.productName }}</h1>
+      <app-status-badge [status]="p.active ? 'ACTIVE' : 'INACTIVE'" />
+    </div>
+    <div class="actions">
+      <a [routerLink]="['/products', p.productId, 'edit']" class="btn btn-primary">Edit</a>
+      <button type="button" class="btn btn-outline-secondary" (click)="toggleActive(p)">
+        {{ p.active ? 'Make inactive' : 'Make active' }}
+      </button>
+      <button type="button" class="btn btn-outline-danger" (click)="remove(p)">Delete</button>
+    </div>
+  </div>
+  <dl class="sheet facts">
+    <div><dt>SKU</dt><dd>{{ p.sku }}</dd></div>
+    <div><dt>Unit</dt><dd>{{ p.unit }}</dd></div>
+    <div><dt>Standard price</dt><dd class="num">{{ p.standardPrice | currency: 'INR' }}</dd></div>
+    <div class="wide"><dt>Description</dt><dd>{{ p.description || 'Not recorded' }}</dd></div>
+  </dl>
+}

@@ -1,0 +1,12 @@
+<div class="page-head">
+  <h1>Purchase orders</h1>
+  <a routerLink="/purchase-orders/new" class="btn btn-primary">Create order</a>
+</div>
+<app-filter-bar [form]="filters" [options]="statuses" placeholder="Number, supplier, requisition or product" />
+<app-page-state [loading]="loading()" [error]="error()" (retry)="refresh()" />
+@if (rows().length) {
+  <app-data-table caption="Purchase orders" [columns]="columns" [rows]="rows()" [link]="link" />
+} @else if (!loading() && !error()) {
+  <app-empty-state message="No purchase orders yet. Create one from an approved requisition."
+                   [filtered]="filtered" (clear)="clearFilters()" />
+}

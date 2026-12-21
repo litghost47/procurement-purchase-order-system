@@ -1,0 +1,56 @@
+<div class="table-responsive">
+  <table class="table ledger">
+    <caption class="visually-hidden">{{ caption() }}</caption>
+    <thead>
+      <tr>
+        @for (column of columns(); track column.key) {
+          <th scope="col" [attr.aria-sort]="ariaSort(column.key)" [class.text-end]="isRight(column)">
+            <button type="button" class="sort" (click)="sortBy(column.key)">
+              {{ column.label }}
+              <span aria-hidden="true" class="sort-mark">
+                @switch (ariaSort(column.key)) {
+                  @case ('ascending') { ▲ }
+                  @case ('descending') { ▼ }
+                  @default { ↕ }
+                }
+              </span>
+            </button>
+          </th>
+        }
+      </tr>
+    </thead>
+    <tbody>
+      @for (row of visible(); track link()(row).join('/')) {
+        <tr>
+          @for (column of columns(); track column.key; let first = $first) {
+            <td [class.text-end]="isRight(column)" [class.num]="isRight(column)">
+              @if (first) {
+                <a [routerLink]="link()(row)" class="record-link">{{ cell(row, column) }}</a>
+              } @else {
+                @switch (column.kind) {
+                  @case ('money') { {{ $any(cell(row, column)) | currency: 'INR' }} }
+                  @case ('date') { <span class="text-nowrap">{{ cell(row, column) | date: 'dd MMM yyyy' }}</span> }
+                  @case ('status') { <app-status-badge [status]="$any(cell(row, column))" /> }
+                  @default { {{ cell(row, column) }} }
+                }
+                @if (column.flag?.(row); as flag) { <span class="flag">{{ flag }}</span> }
+              }
+            </td>
+          }
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>
+<div class="table-foot">
+  <span>{{ rows().length }} {{ rows().length === 1 ? 'record' : 'records' }}</span>
+  @if (pageCount() > 1) {
+    <nav aria-label="Table pages" class="pager">
+      <button type="button" class="btn btn-sm btn-outline-secondary" [disabled]="page() === 0"
+              (click)="page.set(page() - 1)">Previous</button>
+      <span>Page {{ page() + 1 }} of {{ pageCount() }}</span>
+      <button type="button" class="btn btn-sm btn-outline-secondary" [disabled]="page() + 1 === pageCount()"
+              (click)="page.set(page() + 1)">Next</button>
+    </nav>
+  }
+</div>

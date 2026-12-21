@@ -1,0 +1,81 @@
+<h1>{{ order() ? 'Edit ' + order()!.poNumber : 'Create purchase order' }}</h1>
+@if (dateOnly()) {
+  <p class="lead-note">This order has been issued, so only the expected delivery date can change.</p>
+}
+<app-page-state [loading]="loading()" [error]="loadError()" (retry)="load()" />
+@if (!loading() && !loadError()) {
+  @if (!requisitions().length) {
+    <div class="notice">
+      <p>No approved requisition has units left to order.</p>
+      <a routerLink="/requisitions" class="btn btn-outline-secondary">View requisitions</a>
+    </div>
+  } @else {
+    <form class="sheet" [formGroup]="form" (ngSubmit)="save()" novalidate>
+      @if (saveError(); as message) {
+        <div class="notice notice-error" role="alert">{{ message }}</div>
+      }
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label for="requisitionId" class="form-label">Approved requisition</label>
+          <select id="requisitionId" class="form-select" formControlName="requisitionId" (change)="onRequisitionChange()">
+            <option [ngValue]="null">Choose a requisition</option>
+            @for (r of requisitions(); track r.requisitionId) {
+              <option [ngValue]="r.requisitionId">{{ r.requestNumber }}: {{ r.quantity }} × {{ r.productName }}</option>
+            }
+          </select>
+          <app-field-error [control]="form.controls.requisitionId" name="requisitionId" />
+        </div>
+        <div class="col-md-6">
+          <label for="quotationId" class="form-label">Accepted quotation (optional)</label>
+          <select id="quotationId" class="form-select" formControlName="quotationId" (change)="onQuotationChange()">
+            <option [ngValue]="null">No quotation</option>
+            @for (q of quotations(); track q.quotationId) {
+              <option [ngValue]="q.quotationId">{{ q.quotationNumber }}: {{ q.supplierName }}</option>
+            }
+          </select>
+          <app-field-error [control]="form.controls.quotationId" name="quotationId" />
+        </div>
+        <div class="col-md-6">
+          <label for="supplierId" class="form-label">Supplier</label>
+          <select id="supplierId" class="form-select" formControlName="supplierId">
+            <option [ngValue]="null">Choose a supplier</option>
+            @for (s of suppliers(); track s.supplierId) {
+              <option [ngValue]="s.supplierId">{{ s.companyName }}</option>
+            }
+          </select>
+          <app-field-error [control]="form.controls.supplierId" name="supplierId" />
+        </div>
+        <div class="col-md-3">
+          <label for="orderDate" class="form-label">Order date</label>
+          <input id="orderDate" type="date" class="form-control" formControlName="orderDate" />
+          <app-field-error [control]="form.controls.orderDate" name="orderDate" />
+        </div>
+        <div class="col-md-3">
+          <label for="expectedDeliveryDate" class="form-label">Expected delivery</label>
+          <input id="expectedDeliveryDate" type="date" class="form-control" formControlName="expectedDeliveryDate" />
+          <app-field-error [control]="form.controls.expectedDeliveryDate" name="expectedDeliveryDate" />
+        </div>
+        <div class="col-md-3">
+          <label for="quantity" class="form-label">Quantity</label>
+          <input id="quantity" type="number" min="1" step="1" class="form-control" formControlName="quantity"
+                 (input)="suggestTotal()" />
+          <app-field-error [control]="form.controls.quantity" name="quantity" />
+          @if (requisition() && !dateOnly()) {
+            <div class="form-text">{{ remaining() }} units left to order</div>
+          }
+        </div>
+        <div class="col-md-3">
+          <label for="totalAmount" class="form-label">Total amount (₹)</label>
+          <input id="totalAmount" type="number" min="0.01" step="0.01" class="form-control" formControlName="totalAmount" />
+          <app-field-error [control]="form.controls.totalAmount" name="totalAmount" />
+        </div>
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary" [disabled]="saving()">
+          {{ dateOnly() ? 'Save delivery date' : 'Save order' }}
+        </button>
+        <a [routerLink]="id() ? ['/purchase-orders', id()] : ['/purchase-orders']" class="btn btn-link">Cancel</a>
+      </div>
+    </form>
+  }
+}

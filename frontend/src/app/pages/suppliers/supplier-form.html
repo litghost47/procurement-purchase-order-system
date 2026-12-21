@@ -1,0 +1,60 @@
+<h1>{{ id() ? 'Edit supplier' : 'Add supplier' }}</h1>
+<app-page-state [loading]="loading()" [error]="loadError()" (retry)="load()" />
+@if (!loading() && !loadError()) {
+  <form class="sheet" [formGroup]="form" (ngSubmit)="save()" novalidate>
+    @if (saveError(); as message) {
+      <div class="notice notice-error" role="alert">{{ message }}</div>
+    }
+    <div class="row g-3">
+      <div class="col-md-4">
+        <label for="supplierCode" class="form-label">Supplier code</label>
+        <input id="supplierCode" class="form-control" formControlName="supplierCode" placeholder="SUP-010" />
+        <app-field-error [control]="form.controls.supplierCode" name="supplierCode"
+                         patternMessage="Use 3 to 20 letters, digits or hyphens" />
+      </div>
+      <div class="col-md-8">
+        <label for="companyName" class="form-label">Company name</label>
+        <input id="companyName" class="form-control" formControlName="companyName" />
+        <app-field-error [control]="form.controls.companyName" name="companyName" />
+      </div>
+      <div class="col-md-4">
+        <label for="contactPerson" class="form-label">Contact person</label>
+        <input id="contactPerson" class="form-control" formControlName="contactPerson" />
+        <app-field-error [control]="form.controls.contactPerson" name="contactPerson" />
+      </div>
+      <div class="col-md-4">
+        <label for="email" class="form-label">Email</label>
+        <input id="email" type="email" class="form-control" formControlName="email" />
+        <app-field-error [control]="form.controls.email" name="email" />
+      </div>
+      <div class="col-md-4">
+        <label for="phone" class="form-label">Phone</label>
+        <input id="phone" type="tel" class="form-control" formControlName="phone" />
+        <app-field-error [control]="form.controls.phone" name="phone"
+                         patternMessage="Use 7 to 19 digits; spaces and hyphens are allowed" />
+      </div>
+      <div class="col-md-8">
+        <label for="address" class="form-label">Address (optional)</label>
+        <input id="address" class="form-control" formControlName="address" />
+        <app-field-error [control]="form.controls.address" name="address" />
+      </div>
+      <div class="col-md-4">
+        <label for="city" class="form-label">City</label>
+        <input id="city" class="form-control" formControlName="city" />
+        <app-field-error [control]="form.controls.city" name="city" />
+      </div>
+      <div class="col-md-4">
+        <label for="status" class="form-label">Status</label>
+        <select id="status" class="form-select" formControlName="status">
+          <option value="ACTIVE">Active</option>
+          <option value="INACTIVE">Inactive</option>
+        </select>
+        <div class="form-text">Inactive suppliers cannot receive new quotations or orders.</div>
+      </div>
+    </div>
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary" [disabled]="saving()">Save supplier</button>
+      <a [routerLink]="id() ? ['/suppliers', id()] : ['/suppliers']" class="btn btn-link">Cancel</a>
+    </div>
+  </form>
+}

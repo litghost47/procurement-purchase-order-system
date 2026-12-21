@@ -1,0 +1,59 @@
+<div class="page-head">
+  <h1>Dashboard</h1>
+  <a routerLink="/requisitions/new" class="btn btn-primary">Raise requisition</a>
+</div>
+<app-page-state [loading]="!data()" [error]="error()" (retry)="load()" />
+@if (data(); as d) {
+  <div class="tally">
+    <a routerLink="/requisitions"><strong>{{ d.openRequisitions }}</strong><span>Open requisitions</span>
+      <small>Submitted or approved, not yet ordered</small></a>
+    <a routerLink="/quotations"><strong>{{ d.pendingQuotations }}</strong><span>Quotations awaiting review</span>
+      <small>Received from suppliers</small></a>
+    <a routerLink="/purchase-orders"><strong>{{ d.openOrders }}</strong><span>Open purchase orders</span>
+      <small>Issued, not fully received</small></a>
+    <div><strong>{{ d.outstandingOrderValue | currency: 'INR' : 'symbol' : '1.0-0' }}</strong><span>Outstanding order value</span>
+      <small>Total of open purchase orders</small></div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-7">
+      <section class="copy copy-pink" aria-labelledby="delayed-heading">
+        <h2 id="delayed-heading">Delayed orders</h2>
+        @for (o of d.delayedOrders; track o.purchaseOrderId) {
+          <div class="slip">
+            <a [routerLink]="['/purchase-orders', o.purchaseOrderId]">{{ o.poNumber }}</a>
+            <span class="slip-name">{{ o.quantity }} × {{ o.productName }} from {{ o.supplierName }}</span>
+            <span class="text-nowrap">Due {{ o.expectedDeliveryDate | date: 'dd MMM yyyy' }}</span>
+          </div>
+        } @empty {
+          <p class="copy-empty">No order is past its expected delivery date.</p>
+        }
+      </section>
+      <section class="copy copy-white" aria-labelledby="upcoming-heading">
+        <h2 id="upcoming-heading">Deliveries due in the next 14 days</h2>
+        @for (o of d.upcomingDeliveries; track o.purchaseOrderId) {
+          <div class="slip">
+            <a [routerLink]="['/purchase-orders', o.purchaseOrderId]">{{ o.poNumber }}</a>
+            <span class="slip-name">{{ o.quantity }} × {{ o.productName }} from {{ o.supplierName }}</span>
+            <span class="text-nowrap">Due {{ o.expectedDeliveryDate | date: 'dd MMM yyyy' }}</span>
+          </div>
+        } @empty {
+          <p class="copy-empty">Nothing is due in this period.</p>
+        }
+      </section>
+    </div>
+    <div class="col-lg-5">
+      <section class="copy copy-white" aria-labelledby="stage-heading">
+        <h2 id="stage-heading">Requisitions by status</h2>
+        <dl class="stages">
+          @for (stage of stages(); track stage.label) {
+            <div>
+              <dt>{{ stage.label }}</dt>
+              <dd><span class="bar" [style.width.%]="stage.width"></span><span class="num">{{ stage.count }}</span></dd>
+            </div>
+          }
+        </dl>
+      </section>
+    </div>
+  </div>
+}

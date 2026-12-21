@@ -1,0 +1,48 @@
+<h1>{{ id() ? 'Edit product' : 'Add product' }}</h1>
+<app-page-state [loading]="loading()" [error]="loadError()" (retry)="load()" />
+@if (!loading() && !loadError()) {
+  <form class="sheet" [formGroup]="form" (ngSubmit)="save()" novalidate>
+    @if (saveError(); as message) {
+      <div class="notice notice-error" role="alert">{{ message }}</div>
+    }
+    <div class="row g-3">
+      <div class="col-md-4">
+        <label for="sku" class="form-label">SKU</label>
+        <input id="sku" class="form-control" formControlName="sku" placeholder="CHR-ERG-02" />
+        <app-field-error [control]="form.controls.sku" name="sku"
+                         patternMessage="Use 3 to 30 letters, digits or hyphens" />
+      </div>
+      <div class="col-md-8">
+        <label for="productName" class="form-label">Product name</label>
+        <input id="productName" class="form-control" formControlName="productName" />
+        <app-field-error [control]="form.controls.productName" name="productName" />
+      </div>
+      <div class="col-md-4">
+        <label for="unit" class="form-label">Unit</label>
+        <input id="unit" class="form-control" formControlName="unit" placeholder="Each, Ream, Box" />
+        <app-field-error [control]="form.controls.unit" name="unit" />
+      </div>
+      <div class="col-md-4">
+        <label for="standardPrice" class="form-label">Standard price (₹ per unit)</label>
+        <input id="standardPrice" type="number" step="0.01" min="0.01" class="form-control"
+               formControlName="standardPrice" />
+        <app-field-error [control]="form.controls.standardPrice" name="standardPrice" />
+      </div>
+      <div class="col-12">
+        <label for="description" class="form-label">Description (optional)</label>
+        <textarea id="description" rows="3" class="form-control" formControlName="description"></textarea>
+        <app-field-error [control]="form.controls.description" name="description" />
+      </div>
+      <div class="col-12">
+        <div class="form-check">
+          <input id="active" type="checkbox" class="form-check-input" formControlName="active" />
+          <label for="active" class="form-check-label">Available for new requisitions</label>
+        </div>
+      </div>
+    </div>
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary" [disabled]="saving()">Save product</button>
+      <a [routerLink]="id() ? ['/products', id()] : ['/products']" class="btn btn-link">Cancel</a>
+    </div>
+  </form>
+}

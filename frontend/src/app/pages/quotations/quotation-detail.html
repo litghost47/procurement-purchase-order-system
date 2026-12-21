@@ -1,0 +1,32 @@
+<a routerLink="/quotations" class="back-link">All quotations</a>
+<app-page-state [loading]="!quotation()" [error]="error()" (retry)="load()" />
+@if (quotation(); as q) {
+  <div class="page-head">
+    <div class="title-with-status">
+      <h1>{{ q.quotationNumber }}</h1>
+      <app-status-badge [status]="quotationStatus(q.status)" />
+    </div>
+    <div class="actions">
+      @if (q.status === 'RECEIVED') {
+        <button type="button" class="btn btn-primary" (click)="decide(q, 'ACCEPTED')">Accept</button>
+        <button type="button" class="btn btn-outline-danger" (click)="decide(q, 'REJECTED')">Reject</button>
+        <a [routerLink]="['/quotations', q.quotationId, 'edit']" class="btn btn-outline-secondary">Edit</a>
+        <button type="button" class="btn btn-outline-danger" (click)="remove(q)">Delete</button>
+      }
+      @if (q.status === 'ACCEPTED') {
+        <a routerLink="/purchase-orders/new" [queryParams]="{ requisitionId: q.requisitionId }"
+           class="btn btn-primary">Create order</a>
+      }
+    </div>
+  </div>
+  <dl class="sheet facts">
+    <div><dt>Supplier</dt><dd><a [routerLink]="['/suppliers', q.supplierId]">{{ q.supplierName }}</a></dd></div>
+    <div><dt>Requisition</dt><dd><a [routerLink]="['/requisitions', q.requisitionId]">{{ q.requestNumber }}</a></dd></div>
+    <div><dt>Product</dt><dd>{{ q.quantity }} × {{ q.productName }}</dd></div>
+    <div><dt>Quoted amount</dt><dd class="num">{{ q.quotedAmount | currency: 'INR' }}</dd></div>
+    <div><dt>Price per unit</dt><dd class="num">{{ q.quotedAmount / q.quantity | currency: 'INR' }}</dd></div>
+    <div><dt>Delivery</dt><dd>{{ q.deliveryDays }} days</dd></div>
+    <div><dt>Quotation date</dt><dd>{{ q.quotationDate | date: 'dd MMM yyyy' }}</dd></div>
+    <div><dt>Valid until</dt><dd>{{ q.validityDate | date: 'dd MMM yyyy' }}</dd></div>
+  </dl>
+}
