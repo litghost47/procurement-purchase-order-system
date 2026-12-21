@@ -6,6 +6,10 @@ A web application for the procure-to-order workflow: maintain suppliers and prod
 - **Backend:** Spring Boot 3.5, Spring Data JPA, Java 17
 - **Database:** MySQL 8 (InnoDB)
 
+**Group 7:** Lalit Reddy Manjunath (1BF25AI068), Nakkul D (1BF25AI088), Arjun P (1BF25AI101)
+
+The project report is in `docs/Procurement_Project_Report_Group7.pdf`.
+
 ```
 backend/    Spring Boot REST API (controller, service, repository, entity, dto, exception)
 frontend/   Angular application (core services, shared components, pages)
@@ -49,6 +53,8 @@ cd frontend
 npm install
 npm start
 ```
+
+In Windows PowerShell, use `npm.cmd install` and `npm.cmd start` if `npm` is blocked by the script execution policy.
 
 Open http://localhost:4200.
 
