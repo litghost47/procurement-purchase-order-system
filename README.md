@@ -8,14 +8,11 @@ A web application for the procure-to-order workflow: maintain suppliers and prod
 
 **Group 7:** Lalit Reddy Manjunath (1BF25AI068), Nakkul D (1BF25AI088), Arjun P (1BF25AI101)
 
-The project report is in `docs/Procurement_Project_Report_Group7.pdf`.
-
 ```
 backend/    Spring Boot REST API (controller, service, repository, entity, dto, exception)
 frontend/   Angular application (core services, shared components, pages)
 database/   schema.sql and sample-data.sql
 postman/    Postman collection
-docs/       ER diagram and project report
 ```
 
 ## Run it
